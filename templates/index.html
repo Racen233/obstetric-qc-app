@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>萧山区产科质控中心报表</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:#f0f2f5;padding:20px;color:#333}
+.container{max-width:1200px;margin:0 auto}
+.header{background:linear-gradient(135deg,#1a73e8,#0d47a1);color:#fff;padding:30px;border-radius:12px;margin-bottom:24px;text-align:center}
+.header h1{font-size:24px;margin-bottom:8px}.header p{font-size:14px;opacity:.9}
+.meta-card{background:#fff;border-radius:12px;padding:24px;margin-bottom:24px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.form-group{display:flex;flex-direction:column}
+.form-group label{font-weight:600;font-size:14px;margin-bottom:6px;color:#555}
+.form-group input,.form-group select{padding:10px 12px;border:1px solid #d9d9d9;border-radius:8px;font-size:15px}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:#1a73e8;box-shadow:0 0 0 3px rgba(26,115,232,.1)}
+.table-card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:24px}
+table{width:100%;border-collapse:collapse}
+th{background:#f5f7fa;padding:12px 16px;text-align:left;font-size:13px;font-weight:600;color:#555;border-bottom:2px solid #e8e8e8}
+td{padding:10px 16px;border-bottom:1px solid #f0f0f0;font-size:14px}
+tr:hover{background:#fafbfc}
+.indicator-num{text-align:center;width:50px;color:#888;font-weight:600}
+.indicator-input{width:140px;padding:8px 10px;border:1px solid #d9d9d9;border-radius:6px;font-size:14px;text-align:center}
+.indicator-input:focus{outline:none;border-color:#1a73e8;box-shadow:0 0 0 3px rgba(26,115,232,.1)}
+.indicator-ref{display:inline-block;background:#f0f5ff;color:#1a73e8;padding:2px 8px;border-radius:4px;font-size:12px}
+.actions{display:flex;gap:12px;justify-content:center;padding:24px;background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.btn{padding:12px 36px;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer}
+.btn-primary{background:#1a73e8;color:#fff}.btn-primary:hover{background:#1557b0}
+.btn-success{background:#34a853;color:#fff}.btn-success:hover{background:#2d9249}
+.btn-outline{background:#fff;color:#666;border:1px solid #d9d9d9}
+.btn-outline:hover{border-color:#1a73e8;color:#1a73e8}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);padding:14px 28px;border-radius:8px;color:#fff;font-weight:600;z-index:1000;box-shadow:0 4px 16px rgba(0,0,0,.15);display:none}
+.toast-success{background:#34a853}.toast-error{background:#ea4335}.toast-info{background:#1a73e8}
+.footer{text-align:center;padding:20px;color:#999;font-size:13px}
+.note{background:#fffbe6;border:1px solid #ffe58f;border-radius:8px;padding:16px;margin:16px;font-size:13px;color:#8c6e00;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header"><h1>萧山区产科质控中心报表</h1><p>2026年度 · 季度报表系统</p></div>
+<div class="toast" id="toast"></div>
+<div class="meta-card">
+<div class="meta-grid">
+<div class="form-group"><label>填写单位 *</label><input type="text" id="unitName" placeholder="请输入单位名称"></div>
+<div class="form-group"><label>年份 *</label><select id="reportYear"><option value="2026">2026年</option><option value="2027">2027年</option></select></div>
+<div class="form-group"><label>季度 *</label><select id="reportQuarter"><option value="1">第1季度（1月15日前）</option><option value="2">第2季度（4月15日前）</option><option value="3">第3季度（7月15日前）</option><option value="4">第4季度（10月15日前）</option></select></div>
+</div></div>
+<div class="table-card"><table>
+<thead><tr><th style="width:50px">序号</th><th>监测指标</th><th>被监测单位</th><th style="width:160px">数据</th><th>全区平均值</th><th>备注/计算公式</th></tr></thead>
+<tbody id="indicatorsBody"></tbody>
+</table></div>
+<div class="note"><strong>填报说明：</strong><br>1. "被监测单位"填写医院数量，不用填写具体名称<br>2. 报送时间为每年1月15日、4月15日、7月15日、10月15日<br>3. 报送邮箱：hzxsqyxh@163.com</div>
+<div class="actions">
+<button class="btn btn-outline" onclick="saveDraft()">暂存草稿</button>
+<button class="btn btn-success" onclick="submitForm()">提交报表</button>
+</div>
+<div class="footer"><p>萧山区产科质控中心 &copy; 2026</p></div>
+</div>
+<script>
+const indicators=[
+{id:1,name:"分娩量",unit:"区级医院4家",avg:"",ref:""},
+{id:2,name:"阴道助产率",unit:"区级医院4家",avg:"",ref:"阴道助产产妇数/阴道分娩产妇数"},
+{id:3,name:"剖宫产率",unit:"区级医院4家",avg:"45%",ref:"剖宫产分娩人数/分娩人数"},
+{id:4,name:"初产妇剖宫产率",unit:"区级医院4家",avg:"",ref:"初产妇剖宫产分娩人数/初产妇分娩人数"},
+{id:5,name:"首次单胎头位剖宫产率",unit:"区级医院4家",avg:"40%",ref:"首次单胎头位剖宫产人数/首次分娩单胎头位产妇人数"},
+{id:6,name:"阴道分娩椎管内麻醉使用率",unit:"区级医院4家",avg:">60%",ref:"阴道分娩椎管内麻醉分娩镇痛阴道分娩人数/阴道分娩人数"},
+{id:7,name:"会阴侧切率",unit:"区级医院4家",avg:"<15%",ref:"会阴侧切产妇数/阴道分娩人数"},
+{id:8,name:"早产率",unit:"区级医院4家",avg:"<5.5%",ref:"早产产妇人数/分娩产妇人数"},
+{id:9,name:"早期早产率",unit:"区级医院4家",avg:"",ref:"早期早产（28-33+6w）产妇人数/分娩产妇人数"},
+{id:10,name:"巨大儿发生率",unit:"区级医院4家",avg:"<5%",ref:"巨大儿分娩数/分娩量"},
+{id:11,name:"足月新生儿5分钟评分<7分发生率",unit:"区级医院4家",avg:"",ref:"5分钟评分<7分的足月活产数/足月活产数"},
+{id:12,name:"新生儿重度窒息率",unit:"区级医院4家",avg:"",ref:"重度窒息活产数/活产数"},
+{id:13,name:"围产儿死亡率",unit:"区级医院4家",avg:"",ref:"围产儿死亡人数/分娩量"},
+{id:14,name:"严重产后出血发生率",unit:"区级医院4家",avg:"",ref:"严重产后出血产妇人数/分娩产妇人数"},
+{id:15,name:"严重产后出血输血率",unit:"区级医院4家",avg:"",ref:"严重产后出血输血产妇人数/严重产后出血产妇人数"},
+{id:16,name:"妊娠相关子宫切除率",unit:"区级医院4家",avg:"",ref:"妊娠相关子宫切除人数/分娩产妇数"},
+{id:17,name:"产后/术后非计划再次手术率",unit:"区级医院4家",avg:"",ref:"产后/术后非计划再次手术人数/分娩产妇人数"},
+{id:18,name:"重症孕产妇率",unit:"区级医院4家",avg:"",ref:"重症产妇人数/分娩产妇人数"},
+{id:19,name:"孕产妇死亡率",unit:"区级医院4家",avg:"",ref:"孕产妇死亡人数/活产数"},
+{id:20,name:"产后出血率",unit:"区级医院4家",avg:"",ref:"产后出血产妇人数/分娩产妇人数"},
+{id:21,name:"院内子痫人数",unit:"区级医院4家",avg:"",ref:""},
+{id:22,name:"子宫破裂人数",unit:"区级医院4家",avg:"",ref:""},
+{id:23,name:"羊水栓塞人数",unit:"区级医院4家",avg:"",ref:""},
+{id:24,name:"肩难产人数",unit:"区级医院4家",avg:"",ref:""},
+{id:25,name:"脐带脱垂人数",unit:"区级医院4家",avg:"",ref:""},
+{id:26,name:"会阴3-4度裂伤人数",unit:"区级医院4家",avg:"",ref:""},
+{id:27,name:"DDI平均时间（分钟）",unit:"区级医院4家",avg:"",ref:"紧急剖宫产自决定剖宫产至胎儿娩出时间"}
+];
+function r(){const t=document.getElementById('indicatorsBody');t.innerHTML=indicators.map(i=>'<tr><td class="indicator-num">'+i.id+'</td><td>'+i.name+'</td><td>'+i.unit+'</td><td><input class="indicator-input" id="d'+i.id+'" placeholder="填写数据"></td><td>'+i.avg+'</td><td>'+(i.ref?'<span class="indicator-ref">'+i.ref+'</span>':'')+'</td></tr>').join('')}
+function gd(){const d={};indicators.forEach(i=>{const e=document.getElementById('d'+i.id);d[i.id]={value:e?e.value.trim():''}});return d}
+function sd(d){indicators.forEach(i=>{if(d[i.id]){const e=document.getElementById('d'+i.id);if(e)e.value=d[i.id].value||''}})}
+function t(m,s){const e=document.getElementById('toast');e.textContent=m;e.className='toast toast-'+s;e.style.display='block';setTimeout(()=>{e.style.display='none'},3000)}
+async function sv(){const u=document.getElementById('unitName').value.trim();if(!u)return t('请填写单位名称','error');try{const r=await fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({unit_name:u,report_year:parseInt(document.getElementById('reportYear').value),report_quarter:parseInt(document.getElementById('reportQuarter').value),data:gd(),status:'draft'})});const j=await r.json();if(j.success){localStorage.setItem('lastId',j.id);t('草稿已保存','info')}else t(j.error||'保存失败','error')}catch(e){t('网络错误','error')}}
+async function sb(){const u=document.getElementById('unitName').value.trim();if(!u)return t('请填写单位名称','error');if(!Object.values(gd()).some(v=>v.value)&&!confirm('尚未填写数据，确定提交？'))return;if(!confirm('确认提交报表？'))return;try{const r=await fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({unit_name:u,report_year:parseInt(document.getElementById('reportYear').value),report_quarter:parseInt(document.getElementById('reportQuarter').value),data:gd(),status:'submitted'})});const j=await r.json();if(j.success){localStorage.setItem('lastId',j.id);t('报表已提交！','success')}else t(j.error||'提交失败','error')}catch(e){t('网络错误','error')}}
+const eid=new URLSearchParams(window.location.search).get('edit');if(eid){fetch('/api/submission/'+eid).then(r=>r.json()).then(d=>{if(d.unit_name){document.getElementById('unitName').value=d.unit_name;document.getElementById('reportYear').value=d.report_year;document.getElementById('reportQuarter').value=d.report_quarter;if(d.data)sd(d.data)}}).catch(()=>{})}
+r();
+</script>
+</body>
+</html>

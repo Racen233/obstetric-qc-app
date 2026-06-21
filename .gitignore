@@ -1,3 +1,4 @@
-node_modules/
-data/
+database.sqlite
+__pycache__/
+*.pyc
 .env
